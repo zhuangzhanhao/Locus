@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { clientEdition, assertPublicArguments, assertClientBundle } from "./client-edition.mjs";
 import { assertPublicSourceBoundary } from "./public-source-boundary.mjs";
+import { resolveMacosTarget } from "./macos-build-target.mjs";
 
 const WEBVIEW2_ARGS_KEY = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS";
 const REMOTE_DEBUG_FLAG = "--remote-debugging-port=";
@@ -98,6 +99,13 @@ if (edition === "internal" && (!tauriArgs.includes("server-client") || !tauriArg
 }
 if (requestedCommand === "build") env.LOCUS_VERIFY_FRONTEND = "1";
 if (requestedCommand === "build" && edition === "public") assertPublicSourceBoundary(repoRoot);
+const macosTarget = resolveMacosTarget(tauriArgs);
+if (macosTarget) {
+  env.VITE_LOCUS_TARGET_OS = "macos";
+  env.VITE_LOCUS_TARGET_ARCH = macosTarget.arch;
+  env.LOCUS_MACOS_TARGET = macosTarget.triple;
+  env.MACOSX_DEPLOYMENT_TARGET ??= "14.0";
+}
 const reuseDevServer = process.env[REUSE_DEV_SERVER_ENV_KEY]?.trim() === "1";
 
 const isHelpOrVersionCommand =
@@ -312,7 +320,7 @@ function shouldInjectDefaultReleaseFlavor(currentArgs) {
   return command === "build" || command === "bundle";
 }
 
-if (shouldInjectDefaultReleaseFlavor(tauriArgs)) {
+if (!macosTarget && shouldInjectDefaultReleaseFlavor(tauriArgs)) {
   tauriArgs = [...tauriArgs, "--config", DEFAULT_RELEASE_FLAVOR_CONFIG];
 }
 
@@ -563,7 +571,7 @@ function formatChildFailure(label, result) {
 }
 
 async function runDevPrerequisites() {
-  for (const scriptName of DEV_PREREQUISITE_SCRIPTS) {
+  for (const scriptName of macosTarget ? ["macos:prepare"] : DEV_PREREQUISITE_SCRIPTS) {
     const managed = spawnManagedChild(process.execPath, ["run", scriptName], {
       cwd: repoRoot,
       stdio: "inherit",

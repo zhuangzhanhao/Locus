@@ -2784,6 +2784,7 @@
   "settings.codeAnalysis.sidecarUnsupported": "暂不支持当前平台。",
   "settings.codeAnalysis.sidecarError": "正在回退到 Unity 内编译：{0}",
   "settings.codeAnalysis.hotReloadLabel": "Unity 热更新（实验性）",
+  "settings.codeAnalysis.hotReloadUnsupported": "macOS 暂不支持热更新，可使用 Unity 重新编译。",
   "settings.codeAnalysis.hotReloadStats": "未应用 {0} 个 · Hot patch {1} 个 · 需编译 {2} 个",
   "settings.codeAnalysis.hotReloadSelfTestLabel": "热重载自检",
   "settings.codeAnalysis.hotReloadSelfTestDesc": "对已连接的 Editor 跑完整热重载特性矩阵：写入测试脚本集、进入 Play Mode，逐项热更（方法体、新增方法、签名、字段、枚举、删除、using 变更）并实时验证行为。请在 Editor 已连接且处于编辑模式时启动；结束后自动清理。",

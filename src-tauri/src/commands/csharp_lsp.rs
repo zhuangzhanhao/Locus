@@ -128,6 +128,10 @@ pub async fn unity_hot_reload_set_enabled(
     workspace_ref: WorkspaceRef,
     workspace_registry: State<'_, Arc<ProjectRegistry>>,
 ) -> Result<crate::csharp_compile::CsharpCompileStatusPayload, AppError> {
+    #[cfg(target_os = "macos")]
+    if value {
+        return Err(AppError::new("unity_hotreload.unsupported", "Unity hot reload is not supported on macOS. Use unity_recompile."));
+    }
     let scope = resolve_scope(workspace_registry.inner(), &workspace_ref, "unity_hot_reload_set_enabled")?;
     let context = crate::settings::apply::WriteContext::new(app, Some(&scope));
     crate::settings::apply::write_one(&context, crate::settings::UNITY_HOT_RELOAD_ENABLED, value).await?;
@@ -144,6 +148,10 @@ pub async fn unity_inline_force_evaluate_set_enabled(
     workspace_ref: WorkspaceRef,
     workspace_registry: State<'_, Arc<ProjectRegistry>>,
 ) -> Result<crate::csharp_compile::CsharpCompileStatusPayload, AppError> {
+    #[cfg(target_os = "macos")]
+    if value {
+        return Err(AppError::new("unity_hotreload.unsupported", "Unity hot reload runtime probes are not supported on macOS."));
+    }
     let scope = resolve_scope(workspace_registry.inner(), &workspace_ref, "unity_inline_force_evaluate_set_enabled")?;
     let context = crate::settings::apply::WriteContext::new(app, Some(&scope));
     crate::settings::apply::write_one(&context, crate::settings::UNITY_HOT_RELOAD_INLINE_FORCE_EVALUATE, value).await?;

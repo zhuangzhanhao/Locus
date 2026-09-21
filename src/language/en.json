@@ -2784,6 +2784,7 @@
   "settings.codeAnalysis.sidecarUnsupported": "Not supported on this platform yet.",
   "settings.codeAnalysis.sidecarError": "Falling back to in-Unity compiles: {0}",
   "settings.codeAnalysis.hotReloadLabel": "Unity hot reload (experimental)",
+  "settings.codeAnalysis.hotReloadUnsupported": "Hot reload is unavailable on macOS. Use Unity recompile.",
   "settings.codeAnalysis.hotReloadStats": "{0} unapplied · {1} hot patch code · {2} need compile",
   "settings.codeAnalysis.hotReloadSelfTestLabel": "Hot reload self-test",
   "settings.codeAnalysis.hotReloadSelfTestDesc": "Runs the full hot-reload feature matrix against the connected Editor: writes a test script set, enters Play Mode, hot-patches every supported change shape (bodies, new methods, signatures, fields, enums, deletions, using changes) and verifies the behavior live. Start it with the Editor connected in Edit Mode; it cleans up after itself.",
