@@ -175,3 +175,5 @@ CLAUDE.md
 # Private server is an independent repository; never include it in public sources.
 /crates/locus-server/
 /dist-internal/
+# Local development notes
+/docs/development/
