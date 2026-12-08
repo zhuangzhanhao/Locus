@@ -228,27 +228,27 @@ describe("macOS installer selection", () => {
 
   it.each(["arm64", "x64"] as const)("selects %s without downloading the other architecture", (arch) => {
     const mixed = { ...manifest, installers: [...manifest.installers!, macInstaller("arm64"), macInstaller("x64")] };
-    expect(resolveAppUpdateInfo(mixed, "0.1.0", "zh", undefined, "remote", "stable", { platform: "macos", arch })?.installer?.id)
+    expect(resolveAppUpdateInfo(mixed, "0.1.0", "zh", undefined, "remote", "stable", {}, { platform: "macos", arch })?.installer?.id)
       .toBe(`macos-${arch}`);
   });
 
   it("falls back only to a universal Mac package", () => {
     const mixed = { ...manifest, installers: [...manifest.installers!, macInstaller("universal")] };
-    expect(resolveAppUpdateInfo(mixed, "0.1.0", "zh", undefined, "remote", "stable", { platform: "macos", arch: "unknown" })?.installer?.id)
+    expect(resolveAppUpdateInfo(mixed, "0.1.0", "zh", undefined, "remote", "stable", {}, { platform: "macos", arch: "unknown" })?.installer?.id)
       .toBe("macos-universal");
   });
 
   it("does not offer Windows packages or guess an unknown Mac architecture", () => {
     for (const installers of [manifest.installers!, [macInstaller("x64")], [{ ...macInstaller("arm64"), url: "https://example.com/windows.exe" }]]) {
-      const info = resolveAppUpdateInfo({ ...manifest, installers }, "0.1.0", "zh", undefined, "remote", "stable", { platform: "macos", arch: "arm64" });
+      const info = resolveAppUpdateInfo({ ...manifest, installers }, "0.1.0", "zh", undefined, "remote", "stable", {}, { platform: "macos", arch: "arm64" });
       expect(info?.installer).toBeNull();
       expect(info?.downloadUrl).toBe(info?.changelogUrl);
     }
-    expect(resolveAppUpdateInfo({ ...manifest, installers: [macInstaller("arm64")] }, "0.1.0", "zh", undefined, "remote", "stable", { platform: "macos", arch: "unknown" })?.installer).toBeNull();
+    expect(resolveAppUpdateInfo({ ...manifest, installers: [macInstaller("arm64")] }, "0.1.0", "zh", undefined, "remote", "stable", {}, { platform: "macos", arch: "unknown" })?.installer).toBeNull();
   });
 
   it("preserves Windows selection when Mac installers are added", () => {
-    const info = resolveAppUpdateInfo({ ...manifest, installers: [macInstaller("arm64"), ...manifest.installers!] }, "0.1.0", "zh", undefined, "remote", "stable", { platform: "windows", arch: "unknown" });
+    const info = resolveAppUpdateInfo({ ...manifest, installers: [macInstaller("arm64"), ...manifest.installers!] }, "0.1.0", "zh", undefined, "remote", "stable", {}, { platform: "windows", arch: "unknown" });
     expect(info?.installer?.id).toBe("windows-x64");
   });
 });
