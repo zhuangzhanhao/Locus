@@ -51,7 +51,7 @@ jobs:
   build-dmg:
     name: Build ${{ matrix.target }}
     needs: managed-bundle
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 180
     strategy:
       fail-fast: false
