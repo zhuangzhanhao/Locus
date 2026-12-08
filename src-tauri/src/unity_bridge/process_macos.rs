@@ -350,6 +350,10 @@ mod native {
         Ok(actual.identity == *expected)
     }
 
+    pub(crate) fn process_is_alive(pid: u32) -> Result<bool, String> {
+        Ok(bsd_info(pid)?.is_some())
+    }
+
     pub(crate) fn remember_process_generation(pid: u32, project: &str, checked_at_ms: u64) {
         let Some(expected_project) = normalize_project_identity(project) else {
             return;

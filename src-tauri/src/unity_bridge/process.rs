@@ -464,6 +464,11 @@ fn is_process_alive(process_id: u32) -> Result<bool, String> {
     Ok(probe_native::query_process_facts(process_id)?.alive)
 }
 
+#[cfg(target_os = "macos")]
+fn is_process_alive(process_id: u32) -> Result<bool, String> {
+    macos::process_is_alive(process_id)
+}
+
 #[cfg(not(any(windows, target_os = "macos")))]
 fn is_process_alive(_process_id: u32) -> Result<bool, String> {
     Err("Unity process liveness detection is only supported on Windows".to_string())
