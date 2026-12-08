@@ -1,0 +1,109 @@
+name: macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ci/macos-baseline
+      - macos-main-rebased
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  managed-bundle:
+    name: Export managed bundle (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Export portable managed bundle
+        run: bun run macos:managed:export
+        env:
+          LOCUS_MACOS_MANAGED_BUNDLE: ${{ github.workspace }}/.tmp/macos-managed
+
+      - name: Upload managed bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-managed
+          path: .tmp/macos-managed
+          if-no-files-found: error
+
+  build-dmg:
+    name: Build ${{ matrix.target }}
+    needs: managed-bundle
+    runs-on: macos-14
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - aarch64-apple-darwin
+          - x86_64-apple-darwin
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Download managed bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-managed
+          path: .tmp/macos-managed
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Print tool versions
+        run: |
+          bun --version
+          rustc --version
+          cargo --version
+          dotnet --version
+          xcodebuild -version
+
+      - name: Build DMG
+        run: bun run tauri build --target ${{ matrix.target }}
+        env:
+          LOCUS_MACOS_MANAGED_BUNDLE: ${{ github.workspace }}/.tmp/macos-managed
+          MACOSX_DEPLOYMENT_TARGET: "14.0"
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: locus-dmg-${{ matrix.target }}
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          if-no-files-found: error
