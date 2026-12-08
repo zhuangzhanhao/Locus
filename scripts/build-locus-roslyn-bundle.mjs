@@ -88,19 +88,11 @@ async function ensureIlRepack() {
   await mkdir(ilRepackDir, { recursive: true });
 
   if (process.platform === "win32") {
-    // Windows PowerShell's Expand-Archive only accepts the .zip extension.
-    const zipCopy = `${packagePath}.zip`;
-    await copyFile(packagePath, zipCopy);
-    run("powershell", [
-      "-NoProfile",
-      "-ExecutionPolicy",
-      "Bypass",
-      "-Command",
-      "& { param($archive, $destination) Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force }",
-      zipCopy,
-      ilRepackDir,
-    ]);
-    await rm(zipCopy, { force: true });
+    // Windows ships bsdtar, which extracts the .nupkg (zip) reliably.
+    // PowerShell 7's Expand-Archive fails with an ExtractToDirectory overload
+    // error on GitHub Actions runners.
+    const tarExe = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
+    run(tarExe, ["-xf", packagePath, "-C", ilRepackDir]);
   } else {
     run("unzip", ["-q", packagePath, "-d", ilRepackDir]);
   }
