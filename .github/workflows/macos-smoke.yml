@@ -53,6 +53,9 @@ jobs:
           sleep 15
           if pgrep -f "$APP/Contents/MacOS/locus" >/dev/null; then
             echo "OK: app is running"
+            screencapture -x "/tmp/locus-${{ matrix.arch }}.png" || true
+            echo "=== recent unified log ==="
+            log show --last 45s --predicate 'process == "locus"' --style compact | tail -80 || true
             pkill -f "$APP/Contents/MacOS/locus" || true
           else
             echo "FAIL: app exited during startup"
@@ -67,3 +70,11 @@ jobs:
       - name: Detach
         if: always()
         run: hdiutil detach /Volumes/locus || true
+
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshot-${{ matrix.arch }}
+          path: /tmp/locus-${{ matrix.arch }}.png
+          if-no-files-found: warn
