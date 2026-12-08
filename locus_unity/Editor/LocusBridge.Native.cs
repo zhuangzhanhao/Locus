@@ -28,7 +28,13 @@ namespace Locus
     {
         // ───────────────── Native bridge state ─────────────────
 
+#if UNITY_EDITOR_OSX
+        // macOS keeps the standalone Unix-socket broker; its cdylib is
+        // liblocus_native.dylib. Windows uses the refactored broker DLL.
+        private const string NativeDll = "locus_native";
+#else
         private const string NativeDll = "locus_unity_native";
+#endif
         private const int NativeProtocolVersion = 1;
         private const int NativeInitialBufferSize = 64 * 1024;
         private const int MaxNativeRequestsPerUpdate = 16;
