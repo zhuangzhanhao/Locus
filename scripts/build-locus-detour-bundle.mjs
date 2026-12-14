@@ -95,23 +95,11 @@ async function extractArchive(archive, destination) {
   await mkdir(destination, { recursive: true });
 
   if (process.platform === "win32") {
-    // Windows PowerShell's Expand-Archive only accepts the .zip extension.
-    const zipCopy = archive.endsWith(".zip") ? archive : `${archive}.zip`;
-    if (zipCopy !== archive) {
-      await copyFile(archive, zipCopy);
-    }
-    run("powershell", [
-      "-NoProfile",
-      "-ExecutionPolicy",
-      "Bypass",
-      "-Command",
-      "& { param($archive, $destination) Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force }",
-      zipCopy,
-      destination,
-    ]);
-    if (zipCopy !== archive) {
-      await rm(zipCopy, { force: true });
-    }
+    // Windows ships bsdtar, which extracts .zip/.nupkg reliably.
+    // PowerShell 7's Expand-Archive fails with an ExtractToDirectory overload
+    // error on GitHub Actions runners.
+    const tarExe = `${process.env.SystemRoot ?? "C:\\Windows"}\\System32\\tar.exe`;
+    run(tarExe, ["-xf", archive, "-C", destination]);
   } else {
     run("unzip", ["-q", archive, "-d", destination]);
   }
