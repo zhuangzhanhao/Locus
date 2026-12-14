@@ -90,16 +90,14 @@ function run(command, args, options = {}) {
 function expandArchive(source, destination) {
   rmSync(destination, { recursive: true, force: true });
   mkdirSync(destination, { recursive: true });
-  const command = [
-    "$ErrorActionPreference = 'Stop';",
-    "Expand-Archive",
-    "-LiteralPath",
-    JSON.stringify(source),
-    "-DestinationPath",
-    JSON.stringify(destination),
-    "-Force",
-  ].join(" ");
-  run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command]);
+  if (process.platform === "win32") {
+    // GitHub Actions' powershell.exe is PowerShell 7, whose Expand-Archive
+    // fails with an ExtractToDirectory overload error. bsdtar is reliable.
+    const tarExe = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
+    run(tarExe, ["-xf", source, "-C", destination]);
+  } else {
+    run("unzip", ["-q", source, "-d", destination]);
+  }
 }
 
 function findRuntimeRoot(directory) {
