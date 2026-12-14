@@ -176,6 +176,16 @@ const STATIC_MODELS: &[StaticModel] = &[
 
 const CODEX_FALLBACK_MODELS: &[StaticModel] = &[
     StaticModel {
+        id: "openai/gpt-6.3-astra",
+        name: "GPT-6.3 Astra",
+        provider: "openai_codex",
+        context_window: Some(997_500),
+        default_effort: Some("low"),
+        supported_efforts: CODEX_EFFORTS,
+        additional_speed_tiers: FAST_SPEED_TIER,
+        provider_default: false,
+    },
+    StaticModel {
         id: "openai/gpt-6-astra",
         name: "GPT-6 Astra",
         provider: "openai_codex",
@@ -3330,6 +3340,7 @@ mod tests {
             assert!(ids.insert(model.id), "duplicate SDK model id {}", model.id);
         }
         assert!(ids.contains("openai/gpt-6-astra"));
+        assert!(ids.contains("openai/gpt-6.3-astra"));
         assert!(ids.contains("openai/gpt-5.6-sol"));
         assert!(ids.contains("claude-opus-5-5"));
         assert!(ids.contains("openrouter/claude-opus-4.8"));

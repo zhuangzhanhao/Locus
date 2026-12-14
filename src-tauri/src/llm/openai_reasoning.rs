@@ -57,7 +57,7 @@ pub fn apply_text_verbosity_default(body: &mut serde_json::Value, model: &str) {
 
 pub fn default_text_verbosity_for_model(model: &str) -> Option<&'static str> {
     let model = normalize_model_name(model);
-    if model.contains("gpt-5") || model.contains("gpt-6-astra") {
+    if model.contains("gpt-5") || crate::llm::codex::is_astra_model(&model) {
         Some("low")
     } else {
         None
@@ -149,7 +149,7 @@ const UNSUPPORTED: SupportedEfforts = SupportedEfforts {
 fn supported_efforts(model: &str) -> SupportedEfforts {
     let model = model.trim().to_ascii_lowercase();
 
-    if model.contains("gpt-6-astra") || model.contains("gpt-5.6") {
+    if crate::llm::codex::is_astra_model(&model) || model.contains("gpt-5.6") {
         return LOW_MEDIUM_HIGH_XHIGH_MAX;
     }
     if model.contains("gpt-5.5-pro")
@@ -190,7 +190,7 @@ mod tests {
 
     #[test]
     fn astra_accepts_wire_efforts_and_defaults_to_low_verbosity() {
-        for model in ["gpt-6-astra", "openai/gpt-6-astra"] {
+        for model in ["gpt-6-astra", "openai/gpt-6-astra", "gpt-6.3-astra", "openai/gpt-6.3-astra"] {
             for effort in ["low", "medium", "high", "xhigh", "max"] {
                 assert_eq!(reasoning_effort_for_model(model, Some(effort)), Some(effort));
             }

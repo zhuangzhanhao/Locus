@@ -92,6 +92,7 @@ describe("useModelStore OpenAI effort mapping", () => {
     const modelStore = useModelStore();
 
     expect(modelStore.codexModels.map((model) => model.id)).toEqual([
+      "openai/gpt-6.3-astra",
       "openai/gpt-6-astra",
       "openai/gpt-5.6-sol",
       "openai/gpt-5.6-terra",
@@ -100,7 +101,7 @@ describe("useModelStore OpenAI effort mapping", () => {
       "openai/gpt-5.4",
     ]);
     expect(modelStore.codexModels[0]).toEqual(expect.objectContaining({
-      name: "GPT-6 Astra",
+      name: "GPT-6.3 Astra",
       contextWindow: 258_400,
       defaultEffort: "low",
       supportedEfforts: ["low", "medium", "high", "xhigh", "max"],
@@ -108,12 +109,21 @@ describe("useModelStore OpenAI effort mapping", () => {
       isDefault: false,
     }));
     expect(modelStore.codexModels[1]).toEqual(expect.objectContaining({
+      name: "GPT-6 Astra",
+      contextWindow: 258_400,
+      defaultEffort: "low",
+      supportedEfforts: ["low", "medium", "high", "xhigh", "max"],
+      additionalSpeedTiers: ["fast"],
+      isDefault: false,
+    }));
+    expect(modelStore.codexModels[2]).toEqual(expect.objectContaining({
       name: "GPT-5.6 Sol",
       contextWindow: 258_400,
       defaultEffort: "low",
       supportedEfforts: ["low", "medium", "high", "xhigh", "max"],
       isDefault: true,
     }));
+    expect(modelStore.availableModels.some((model) => model.id === "openai/gpt-6.3-astra")).toBe(true);
     expect(modelStore.availableModels.some((model) => model.id === "openai/gpt-6-astra")).toBe(true);
     expect(modelStore.availableModels.some((model) => model.id === "openai/gpt-5.6-sol")).toBe(true);
     expect(modelStore.availableModels.some((model) => model.id === "openai/gpt-5.5")).toBe(true);

@@ -124,6 +124,16 @@ const builtinModels: ModelOption[] = [
 
 const codexFallbackModels: ModelOption[] = [
   {
+    id: "openai/gpt-6.3-astra",
+    name: "GPT-6.3 Astra",
+    provider: "openai_codex",
+    contextWindow: 997_500,
+    defaultEffort: "low",
+    supportedEfforts: ["low", "medium", "high", "xhigh", "max"],
+    additionalSpeedTiers: ["fast"],
+    isDefault: false,
+  },
+  {
     id: "openai/gpt-6-astra",
     name: "GPT-6 Astra",
     provider: "openai_codex",
@@ -214,12 +224,12 @@ function isSameEffortList(a: EffortLevel[], b: EffortLevel[]): boolean {
 
 function supportsOpenAiReasoningModel(model: string): boolean {
   const m = normalizeOpenAiReasoningModel(model);
-  return m.includes("codex") || m.includes("gpt-5") || m.includes("gpt-6-astra");
+  return m.includes("codex") || m.includes("gpt-5") || m.includes("gpt-6-astra") || m.includes("gpt-6.3-astra");
 }
 
 function openAiReasoningLevels(model: string): EffortLevel[] {
   const m = normalizeOpenAiReasoningModel(model);
-  if (m.includes("gpt-6-astra") || m.includes("gpt-5.6")) return ["low", "medium", "high", "xhigh", "max"];
+  if (m.includes("gpt-6-astra") || m.includes("gpt-6.3-astra") || m.includes("gpt-5.6")) return ["low", "medium", "high", "xhigh", "max"];
   if (m.includes("gpt-5.5-pro") || m.includes("gpt-5.4-pro") || m.includes("gpt-5.2-pro")) return ["medium", "high"];
   if (m.includes("gpt-5-pro")) return ["high"];
   if (m.includes("gpt-5.1-codex-mini")) return ["medium", "high"];

@@ -38,8 +38,7 @@ pub(super) fn refusal_error(error_message: &str, text_len: usize, tool_calls: us
 }
 
 pub fn supports_steering(model: &str) -> bool {
-    let model = super::protocol_model_name(model);
-    model == "gpt-6-astra" || model.starts_with("gpt-6-astra-")
+    super::is_astra_model(model)
 }
 
 pub fn user_input(text: &str, images: Option<&[ImageData]>) -> Value {

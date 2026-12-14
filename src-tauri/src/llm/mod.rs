@@ -21,9 +21,9 @@ pub(crate) mod upstream_model;
 pub mod web_search;
 
 // The subscription /models endpoint filters its catalog by client version.
-// Baseline: @openai/codex stable on 2026-10-08. Desktop app build numbers
+// Baseline: @openai/codex stable on 2026-12-14. Desktop app build numbers
 // (26.x) are not the CLI/app-server versions used by this endpoint.
-pub(crate) const CODEX_CLIENT_VERSION: &str = "0.161.0";
+pub(crate) const CODEX_CLIENT_VERSION: &str = "0.177.4";
 
 /// Normalize historical tool call arguments before replaying them to an
 /// OpenAI-shaped endpoint. Strict servers (vLLM-based providers such as

@@ -494,6 +494,7 @@ async fn connection_lost_while_awaiting_successor_keeps_the_terminal_response() 
 #[test]
 fn receipts_are_correlated_and_user_messages_have_only_allowed_fields() {
     assert!(supports_steering("openai/gpt-6-astra"));
+    assert!(supports_steering("openai/gpt-6.3-astra"));
     assert!(!supports_steering("gpt-5.6"));
     let mut state = Submission::default();
     let wire = state.send(

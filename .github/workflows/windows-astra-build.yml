@@ -1,0 +1,57 @@
+name: Windows Astra Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/gpt-6.3-astra-windows
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Print tool versions
+        run: |
+          bun --version
+          rustc --version
+          cargo --version
+          dotnet --version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build development installer
+        run: bun run build:installers
+        env:
+          CARGO_TERM_COLOR: always
+
+      - name: List installers
+        run: Get-ChildItem -Recurse src-tauri/target/release/bundle/nsis | Format-Table Name,Length
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: locus-windows-astra-installer
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

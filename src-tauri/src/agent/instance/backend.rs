@@ -64,7 +64,7 @@ pub(super) fn model_context_limit(model: &str) -> u32 {
     // runtime budget, so match them by family rather than exact version.
     if m == "gpt-5.6" || m.starts_with("gpt-5.6-") {
         OPENAI_CODEX_5_6_CONTEXT_LIMIT
-    } else if matches_versioned_model(&m, "gpt-6-astra")
+    } else if crate::llm::codex::is_astra_model(&m)
         || matches_versioned_model(&m, "gpt-5.5")
         || matches_versioned_model(&m, "gpt-5.5-pro")
         || matches_versioned_model(&m, "gpt-5.4")
@@ -197,6 +197,14 @@ mod tests {
         );
         assert_eq!(
             model_context_limit("gpt-6-astra"),
+            OPENAI_CODEX_CONTEXT_LIMIT
+        );
+        assert_eq!(
+            model_context_limit("openai/gpt-6.3-astra"),
+            OPENAI_CODEX_CONTEXT_LIMIT
+        );
+        assert_eq!(
+            model_context_limit("gpt-6.3-astra-2026-12-11"),
             OPENAI_CODEX_CONTEXT_LIMIT
         );
         assert_eq!(

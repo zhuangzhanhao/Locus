@@ -74,12 +74,19 @@ pub fn supports_reasoning_updates(model: &str) -> bool {
     is_astra_model(model)
 }
 
-fn is_astra_model(model: &str) -> bool {
+pub(crate) fn is_astra_model(model: &str) -> bool {
     let model = protocol_model_name(model);
-    model == "gpt-6-astra"
-        || model.strip_prefix("gpt-6-astra-")
-            .and_then(|suffix| suffix.chars().next())
-            .is_some_and(|first| first.is_ascii_digit())
+    ["gpt-6-astra", "gpt-6.1-astra", "gpt-6.2-astra", "gpt-6.3-astra"]
+        .iter()
+        .any(|prefix| {
+            let prefix = *prefix;
+            model == prefix
+                || model
+                    .strip_prefix(prefix)
+                    .and_then(|suffix| suffix.strip_prefix('-'))
+                    .and_then(|suffix| suffix.chars().next())
+                    .is_some_and(|first| first.is_ascii_digit())
+        })
 }
 
 pub fn protocol_model_name(model: &str) -> &str {
